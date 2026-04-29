@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                            http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <!--
+        Seeds three predefined accounts. Passwords are hashed with bcrypt
+        (cost=10) by Postgres' pgcrypto extension at migration time so the
+        actual hash bytes never appear in source control.
+
+        Credentials:
+            alice    / password123
+            bob      / password123
+            charlie  / password123
+    -->
+    <changeSet id="002-init-users" author="messenger">
+        <sql>
+            INSERT INTO users (username, password_hash) VALUES
+                ('alice',   crypt('password123', gen_salt('bf', 10))),
+                ('bob',     crypt('password123', gen_salt('bf', 10))),
+                ('charlie', crypt('password123', gen_salt('bf', 10)));
+        </sql>
+        <rollback>
+            DELETE FROM users WHERE username IN ('alice', 'bob', 'charlie');
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>
